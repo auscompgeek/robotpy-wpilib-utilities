@@ -130,7 +130,7 @@ class _State:
 
 
 StateRef = Union[str, _State]
-StateMethod = Callable[..., None]
+StateMethod = Callable[..., Optional[StateRef]]
 
 
 class _StateData:
@@ -643,7 +643,10 @@ class StateMachine:
                     self.logger.info("%.3fs: Entering state: %s", tm, state.name)
 
             # execute the state function, passing it the arguments
-            state.run(self, tm, tm - state.start_time, initial_call)
+            next_state = state.run(self, tm, tm - state.start_time, initial_call)
+
+            if next_state is not None:
+                self.next_state(next_state)
         elif not done_called:
             # or clear the state
             self.done()
